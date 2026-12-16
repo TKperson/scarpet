@@ -5,8 +5,8 @@ __config() -> {
         'unstack <top>' -> 'unstack'
     },
     'arguments' -> {
-        'top' -> {'type' -> 'player'},
-        'bottom' -> {'type' -> 'player'}
+        'top' -> {'type' -> 'players', 'single' -> true},
+        'bottom' -> {'type' -> 'players', 'single' -> true}
     }
 };
 
