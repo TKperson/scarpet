@@ -1,33 +1,38 @@
 __config() -> {
     'scope' -> 'global',
     'commands' -> {
-        '<top> on <bottom>' -> 'stack',
-        'unstack <top>' -> 'unstack'
+        '<top> on <bottom>' -> _(t, b) -> stack(first_player(t), first_player(b)),
+        'unstack <top>' -> _(t) -> unstack(first_player(t))
     },
     'arguments' -> {
-        'top' -> {'type' -> 'players', 'single' -> true},
-        'bottom' -> {'type' -> 'players', 'single' -> true}
+        'top' -> {'type' -> 'players'},
+        'bottom' -> {'type' -> 'players'}
     }
 };
 
-// seat height above the bottom player's feet. Tweak if the rider floats or sinks.
 global_offset = 2.4;
 global_stacks = {};   // top player name -> [bottom player name, seat entity]
 
+first_player(x) -> if(type(x) == 'list', x:0, x);
+
 stack(top, bottom) -> (
+    if(top == null || bottom == null, return(0));
+    if(top == bottom, return(0));
     unstack(top);
     seat = spawn('armor_stand', pos(bottom) + [0, global_offset, 0],
         '{Invisible:1b,NoGravity:1b,Marker:1b,Silent:1b,Invulnerable:1b}');
     modify(top, 'mount', seat);
-    global_stacks:str(top) = [str(bottom), seat];
+    global_stacks:query(top, 'name') = [query(bottom, 'name'), seat];
     1
 );
 
 unstack(top) -> (
-    data = global_stacks:str(top);
+    if(top == null, return(0));
+    name = query(top, 'name');
+    data = global_stacks:name;
     if(data != null,
         modify(data:1, 'remove');
-        delete(global_stacks:str(top));
+        delete(global_stacks:name);
     );
     1
 );
@@ -39,15 +44,14 @@ __on_tick() -> (
         bottom = player(data:0);
         seat = data:1;
         if(top == null || bottom == null,
-            if(seat != null, modify(seat, 'remove'));
+            modify(seat, 'remove');
             delete(global_stacks:name);
             continue()
         );
         modify(seat, 'pos', pos(bottom) + [0, global_offset, 0]);
         modify(seat, 'motion', 0, 0, 0);
-        // re-mount if they sneaked off
         if(query(top, 'mount') == null, modify(top, 'mount', seat));
     )
 );
 
-__on_close() -> for(values(global_stacks), if(_:1 != null, modify(_:1, 'remove')));
+__on_close() -> for(values(global_stacks), modify(_:1, 'remove'));
