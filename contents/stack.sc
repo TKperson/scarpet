@@ -13,7 +13,11 @@ __config() -> {
 global_offset = 2.4;
 global_stacks = {};   // top player name -> [bottom player name, seat entity]
 
-first_player(x) -> if(type(x) == 'list', x:0, x);
+first_player(x) -> (
+    if(type(x) == 'list', x = x:0);
+    if(type(x) == 'string', x = player(x));
+    x
+);
 
 stack(top, bottom) -> (
     if(top == null || bottom == null, return(0));
